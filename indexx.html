@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Runner Oyunu</title>
+<style>
+  body {
+    font-family: Arial;
+    text-align: center;
+  }
+  #game {
+    width: 400px;
+    height: 200px;
+    border: 2px solid black;
+    margin: auto;
+    position: relative;
+    overflow: hidden;
+  }
+  #player {
+    width: 30px;
+    height: 30px;
+    background: blue;
+    position: absolute;
+    bottom: 0;
+    left: 50px;
+  }
+  #obstacle {
+    width: 30px;
+    height: 30px;
+    background: red;
+    position: absolute;
+    bottom: 0;
+    left: 400px; /* Uzaktan başlasın */
+  }
+</style>
+</head>
+<body>
+
+<h2>Level: <span id="level">1</span></h2>
+<h2>Engel: <span id="blockCount">0</span> / 11</h2>
+<button onclick="startGame()">Başlat</button>
+
+<div id="game">
+  <div id="player"></div>
+  <div id="obstacle"></div>
+</div>
+
+<script>
+let level = 1;
+let speed = 4;
+let obstacleX = 400;
+let blockCount = 0; // Geçilen engel sayısı
+
+let isJumping = false;
+let playerBottom = 0;
+
+let gameInterval;
+
+const player = document.getElementById("player");
+const obstacle = document.getElementById("obstacle");
+
+function startGame() {
+  clearInterval(gameInterval);
+
+  obstacleX = 400;
+  playerBottom = 0;
+  player.style.bottom = "0px";
+
+  blockCount = 0;
+  document.getElementById("blockCount").innerText = blockCount;
+
+  runGame();
+}
+
+function runGame() {
+  gameInterval = setInterval(() => {
+    obstacleX -= speed;
+    obstacle.style.left = obstacleX + "px";
+
+    // Çarpışma kontrolü
+    if (
+      obstacleX < 80 &&
+      obstacleX > 20 &&
+      playerBottom < 30
+    ) {
+      gameOver();
+    }
+
+    // Engel ekrandan çıkınca tekrar uzağa gönder
+    if (obstacleX < -30) {
+      obstacleX = 400;
+      blockCount++;
+      document.getElementById("blockCount").innerText = blockCount;
+
+      // 11 engel geçilirse level atla
+      if (blockCount >= 11) {
+        clearInterval(gameInterval);
+        alert("Tebrikler! Level " + level + " tamamlandı.");
+        level++;
+        speed++; // level arttıkça hız artsın
+        startGame();
+      }
+    }
+  }, 20);
+}
+
+function gameOver() {
+  clearInterval(gameInterval);
+  alert("Oyun Bitti!");
+}
+
+// Zıplama
+function jump() {
+  if (isJumping) return;
+  isJumping = true;
+
+  let upInterval = setInterval(() => {
+    if (playerBottom >= 80) {
+      clearInterval(upInterval);
+
+      let downInterval = setInterval(() => {
+        if (playerBottom <= 0) {
+          clearInterval(downInterval);
+          isJumping = false;
+        }
+        playerBottom -= 5;
+        player.style.bottom = playerBottom + "px";
+      }, 20);
+    }
+
+    playerBottom += 5;
+    player.style.bottom = playerBottom + "px";
+  }, 20);
+}
+
+// Klavye (SPACE)
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") jump();
+});
+
+// Mobil dokunma
+document.getElementById("game").addEventListener("click", jump);
+
+// Level numarasını göster
+document.getElementById("level").innerText = level;
+</script>
+
+</body>
+</html>
